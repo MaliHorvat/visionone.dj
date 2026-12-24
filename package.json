@@ -1,0 +1,8 @@
+{
+  "name": "visionone-dj",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": { "local": "node scripts/local.mjs" }
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>VisionOne DJ</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>VisionOne <b>DJ</b></h1>
+  <p id="status" role="status">Dodaj pesmi in pritisni Začni mix.</p>
+  <label class="opt">Prehod
+    <select id="optBeats"><option value="8">8 beatov</option><option value="16">16 beatov</option><option value="32" selected>32 beatov</option><option value="64">64 beatov</option></select></label>
+  <label class="opt">Vsaka pesem
+    <select id="optMax"><option value="0" selected>do konca</option><option value="60">1 min</option><option value="90">1,5 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label>
+  <label class="opt">Največ tempo ±
+    <select id="optPitch"><option value="4">4 %</option><option value="8" selected>8 %</option><option value="12">12 %</option></select></label>
+</header>
+<main>
+  <section id="lanes" aria-label="Valovni obliki">
+    <canvas id="laneA"></canvas><canvas id="laneB"></canvas>
+  </section>
+  <section id="decks">
+    <article class="deck" data-d="0"></article>
+    <div id="mixer">
+      <button id="auto" class="big" aria-pressed="false">Začni mix</button>
+      <button id="mixNow">Zmiksaj zdaj</button>
+      <div class="vols">
+        <label>A<input id="vol0" type="range" min="0" max="1" step="0.01" value="1" aria-label="Glasnost A"></label>
+        <canvas id="meter" width="40" height="110" aria-hidden="true"></canvas>
+        <label>B<input id="vol1" type="range" min="0" max="1" step="0.01" value="1" aria-label="Glasnost B"></label>
+      </div>
+      <label class="xf"><span><i>A</i><i>B</i></span><input id="xf" type="range" min="0" max="1" step="0.001" value="0" aria-label="Crossfader"></label>
+    </div>
+    <article class="deck" data-d="1"></article>
+  </section>
+  <section id="lib">
+    <div class="pane" id="queuePane">
+      <div class="bar">
+        <h2>Seznam pesmi <small id="qInfo"></small></h2>
+        <button id="addFiles">Dodaj datoteke</button>
+        <button id="sortBpm" title="Uredi prihajajoče pesmi po tempu">Uredi po BPM</button>
+        <button id="shuffle">Premešaj</button>
+        <label class="chk"><input type="checkbox" id="optLoop"> Ponavljaj</label>
+        <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" multiple hidden>
+      </div>
+      <ol id="queue"></ol>
+      <div id="empty">
+        <p>Seznam je prazen. Povleci sem glasbene datoteke ali poišči pesem na YouTubu.</p>
+        <button id="demo">Preizkusi z demo ritmi</button>
+      </div>
+    </div>
+    <div class="pane" id="ytPane">
+      <form class="bar" id="ytForm">
+        <h2>YouTube</h2>
+        <input id="ytQ" type="search" placeholder="Išči ali prilepi povezavo (tudi playlisto)" autocomplete="off" aria-label="Iskanje po YouTubu">
+        <button>Išči</button>
+      </form>
+      <p id="ytMsg"></p>
+      <ul id="results"></ul>
+    </div>
+  </section>
+</main>
+<script src="analyze.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
