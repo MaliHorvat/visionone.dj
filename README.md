@@ -14,14 +14,16 @@ Spletna aplikacija z dvema deckoma, samodejnim mixom in YouTube iskanjem.
 2. *APIs & Services → Library* → **YouTube Data API v3** → Enable.
 3. *Credentials → Create credentials → API key*. Pri *API restrictions* izberi samo YouTube Data API v3.
 
-Brez ključa delajo datoteke in lepljenje posameznih YouTube povezav, iskanje in playliste pa ne.
+Brez ključa delajo datoteke in lepljenje posameznih YouTube povezav, iskanje pa ne; iz playliste pride največ 15 pesmi.
 
 ## Lokalno
 Node 20.12 ali novejši: `.env.example` kopiraj v `.env`, nato `npm run local` in odpri http://localhost:3000.
 
 ## Uporaba
 - **Začni mix**: predvaja seznam in sam dela prehode. **Zmiksaj zdaj** (tipka N): prehod na naslednjem taktu.
-- **Vsaka pesem**: npr. 2 min, da se pesmi hitreje menjajo.
+- **Vsaka pesem → DJ izbere**: program poišče intro, drop in break. Iz pesmi izstopi na meji fraze (običajno po 1,5 do 2,5 min), nova pa pride na drop. Prehodi se menjajo: zlivanje basov, filter, na drop; pri prevelikih razlikah v tempu odmev.
+- **Sam izbiraj vrstni red**: za naslednjo izbere pesem z najbližjim tempom.
+- **Uvoz playliste**: povezavo do YouTube playliste prilepi v iskalno polje (javna ali nenavedena, do 200 pesmi; brez API ključa do 15). **Dodaj mapo** uvozi vso glasbo iz mape.
 - **Začni tu / Končaj tu**: shrani točki, npr. da preskočiš uvod videa.
 - **Prva doba +1**: če program napačno zadene začetek takta. **½ / 2× BPM**: če zazna polovični ali dvojni tempo.
 - Dvoklik na drsnik ga vrne na sredino. Preslednica: predvajaj / pavza.

@@ -15,7 +15,7 @@
   <label class="opt">Prehod
     <select id="optBeats"><option value="8">8 beatov</option><option value="16">16 beatov</option><option value="32" selected>32 beatov</option><option value="64">64 beatov</option></select></label>
   <label class="opt">Vsaka pesem
-    <select id="optMax"><option value="0" selected>do konca</option><option value="60">1 min</option><option value="90">1,5 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label>
+    <select id="optMax"><option value="-1" selected>DJ izbere</option><option value="0">do konca</option><option value="60">1 min</option><option value="90">1,5 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label>
   <label class="opt">Največ tempo ±
     <select id="optPitch"><option value="4">4 %</option><option value="8" selected>8 %</option><option value="12">12 %</option></select></label>
 </header>
@@ -28,6 +28,7 @@
     <div id="mixer">
       <button id="auto" class="big" aria-pressed="false">Začni mix</button>
       <button id="mixNow">Zmiksaj zdaj</button>
+      <p id="nextIn"></p>
       <div class="vols">
         <label>A<input id="vol0" type="range" min="0" max="1" step="0.01" value="1" aria-label="Glasnost A"></label>
         <canvas id="meter" width="40" height="110" aria-hidden="true"></canvas>
@@ -42,10 +43,13 @@
       <div class="bar">
         <h2>Seznam pesmi <small id="qInfo"></small></h2>
         <button id="addFiles">Dodaj datoteke</button>
+        <button id="addDir">Dodaj mapo</button>
         <button id="sortBpm" title="Uredi prihajajoče pesmi po tempu">Uredi po BPM</button>
         <button id="shuffle">Premešaj</button>
+        <label class="chk" title="Program za naslednjo izbere pesem z najbližjim tempom"><input type="checkbox" id="optSmart"> Sam izbiraj vrstni red</label>
         <label class="chk"><input type="checkbox" id="optLoop"> Ponavljaj</label>
         <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" multiple hidden>
+        <input id="dir" type="file" webkitdirectory multiple hidden>
       </div>
       <ol id="queue"></ol>
       <div id="empty">
@@ -56,7 +60,7 @@
     <div class="pane" id="ytPane">
       <form class="bar" id="ytForm">
         <h2>YouTube</h2>
-        <input id="ytQ" type="search" placeholder="Išči ali prilepi povezavo (tudi playlisto)" autocomplete="off" aria-label="Iskanje po YouTubu">
+        <input id="ytQ" type="search" placeholder="Išči ali prilepi povezavo do playliste" autocomplete="off" aria-label="Iskanje po YouTubu">
         <button>Išči</button>
       </form>
       <p id="ytMsg"></p>

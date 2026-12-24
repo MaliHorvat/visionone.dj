@@ -32,6 +32,18 @@ async function details(ids) {
     }));
 }
 
+// Brez ključa: YouTubov javni RSS vir playliste (največ 15 pesmi).
+async function feed(list, send) {
+  const r = await fetch('https://www.youtube.com/feeds/videos.xml?playlist_id=' + list);
+  if (!r.ok) return send(404, { error: 'list' });
+  const x = await r.text(), un = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const items = x.split('<entry>').slice(1).map(e => {
+    const g = re => un((re.exec(e) || [])[1] || ''), id = g(/<yt:videoId>([\w-]{11})</);
+    return { id, title: g(/<title>([^<]*)</), channel: g(/<name>([^<]*)</), duration: 0, thumb: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` };
+  }).filter(v => v.id);
+  return send(200, { items, partial: true });
+}
+
 export default async function handler(req, res) {
   const p = new URL(req.url, 'http://x').searchParams;
   const send = (code, body, cache) => {
@@ -57,16 +69,24 @@ export default async function handler(req, res) {
       const o = await r.json();
       return send(200, { items: [{ id, title: o.title, channel: o.author_name, duration: 0, thumb: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` }] }, true);
     }
-    if (!process.env.YOUTUBE_API_KEY) return send(503, { error: 'no_key' });
     if (list) {
-      if (!/^[\w-]{10,64}$/.test(list)) return send(400, { error: 'bad_id' });
-      const j = await yt('playlistItems', { part: 'contentDetails', playlistId: list, maxResults: 50 });
-      return send(200, { items: await details((j.items || []).map(i => i.contentDetails.videoId)) }, true);
+      if (!/^[\w-]{10,64}$/.test(list)) return send(400, { error: 'list' });
+      if (!process.env.YOUTUBE_API_KEY) return await feed(list, send);
+      const ids = []; let pageToken = '';
+      do { // do 200 pesmi
+        const j = await yt('playlistItems', { part: 'contentDetails', playlistId: list, maxResults: 50, ...(pageToken && { pageToken }) });
+        ids.push(...(j.items || []).map(i => i.contentDetails.videoId)); pageToken = j.nextPageToken || '';
+      } while (pageToken && ids.length < 200);
+      const uniq = [...new Set(ids)], parts = [];
+      for (let i = 0; i < uniq.length; i += 50) parts.push(details(uniq.slice(i, i + 50)));
+      return send(200, { items: (await Promise.all(parts)).flat() }, true);
     }
+    if (!process.env.YOUTUBE_API_KEY) return send(503, { error: 'no_key' });
     if (!q) return send(400, { error: 'empty' });
     const j = await yt('search', { part: 'id', type: 'video', videoEmbeddable: 'true', maxResults: 15, q });
     return send(200, { items: await details((j.items || []).map(i => i.id.videoId).filter(Boolean)) }, true);
   } catch (e) {
+    if (/playlist/i.test(e.reason || '')) return send(404, { error: 'list' });
     const quota = /quota|rateLimit/i.test(e.reason || '');
     console.error('youtube api', e.reason || e.name);
     return send(quota ? 429 : 502, { error: quota ? 'quota' : 'youtube', reason: e.reason });
